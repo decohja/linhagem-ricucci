@@ -800,7 +800,7 @@ const HIST=[{"nome": "Ricucci", "pais": "IT", "rota": "Cetraro → São Paulo", 
  // Sem login: a página aparece pronta para todos. Com login: lápis para trocar fotos e editar textos.
  // As edições ficam num Google Apps Script (mesmo esquema do Hub): GET devolve as edições, POST salva (senha validada no servidor).
  (function(){
-  const SERVER_URL="";
+  const SERVER_URL="https://script.google.com/macros/s/AKfycbxnBPBA5a_pxSOw4T4hwTpTyK_lDah4F9GTH-fMBg_4BZi_MMu3QCxYbyjMsuOhA8-m2A/exec";
   const temServidor=/^https:\/\//.test(SERVER_URL);
   let OV={fot:{},pes:{},hist:{},txt:{}},carregado=false;
   const esc2=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -862,7 +862,6 @@ const HIST=[{"nome": "Ricucci", "pais": "IT", "rota": "Cetraro → São Paulo", 
       const s=fd.get('s');form.querySelector('.pri').disabled=true;
       post({secret:s,action:'login'}).then(r=>{if(r&&r.ok&&r.token){token=r.token;try{sessionStorage.setItem('linhagemToken',token)}catch(e){}fecha();entra();aviso('Pronto, você está no modo edição.');}
         else{aviso((r&&r.error)||'Senha incorreta',true);form.querySelector('.pri').disabled=false;}}).catch(()=>{aviso('Sem conexão com o servidor',true);form.querySelector('.pri').disabled=false;});});};
-  if(token&&temServidor)entra();
   // ---------- salvar ----------
   function salva(ok){if(!carregado)return aviso('As edições do servidor ainda não carregaram. Recarregue a página e tente de novo.',true);
     aviso('Salvando…');post({token,action:'save',payload:OV}).then(r=>{if(r&&r.ok){try{localStorage.setItem('linhagemOV',JSON.stringify(OV))}catch(e){}aviso('Salvo. Já está no ar para todos.');ok&&ok();}
@@ -910,5 +909,6 @@ const HIST=[{"nome": "Ricucci", "pais": "IT", "rota": "Cetraro → São Paulo", 
       <div class="adm-acoes">${k in OV.txt?'<button type="button" class="adm-volta">Voltar ao original</button>':''}<button type="button" data-fecha>Cancelar</button><button class="pri">Salvar</button></div>`,fd=>{
       OV.txt[k]=String(fd.get('v')).trim();aplicaTxt(k);fecha();salva();});
     const v=form.querySelector('.adm-volta');if(v)v.onclick=()=>{delete OV.txt[k];aplicaTxt(k);fecha();salva();};}
+  if(token&&temServidor)entra();
  })();
 </script></body></html>
