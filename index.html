@@ -420,6 +420,16 @@ html,body{overflow-x:clip}
 .no .cab .nome{flex:1 1 auto;min-width:0}
 .no .cab .av{order:2;float:none;margin:0;flex:none}
 .no .cab .adm-ed{order:1;align-self:center}
+/* o card manda na largura: as linhas encolhem dentro dele, nunca saem */
+.par>.no,.par>a.no,.no{min-width:0;max-width:100%}
+.no .li{max-width:100%}
+/* foto amplia ao passar o mouse */
+.no .cab .av{position:relative;z-index:1;transition:transform .28s cubic-bezier(.2,.7,.3,1),box-shadow .28s;transform-origin:top right;cursor:zoom-in}
+.no .cab .av:hover{transform:scale(3.2);z-index:30;box-shadow:0 0 0 1px var(--linea),0 22px 40px -12px rgba(40,26,10,.65)}
+@media(max-width:700px){.no .cab .av:hover{transform:scale(2.4)}}
+/* último recurso: se nem com fonte menor couber, quebra (nunca corta nem sai do card) */
+.no .li>span.quebra{white-space:normal;overflow:visible;text-overflow:clip}
+@media(max-width:700px){.no .li>span{white-space:normal;overflow:visible}}
 /* ===== área do administrador ===== */
 .adm-btn{position:absolute;top:16px;right:150px;z-index:7;display:flex;gap:7px;align-items:center;background:rgba(21,17,12,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
  border:1px solid rgba(255,255,255,.2);color:#F3EAD6;border-radius:999px;padding:8px 14px 8px 12px;font-size:.8rem;cursor:pointer;font-family:var(--sans)}
@@ -935,8 +945,20 @@ const HIST=[{"nome": "Ricucci", "pais": "IT", "rota": "Cetraro → São Paulo", 
   function cabecalho(){document.querySelectorAll('.no').forEach(no=>{const n=no.querySelector(':scope>.nome');if(!n)return;
     const c=document.createElement('div');c.className='cab';n.before(c);const av=no.querySelector(':scope>.av');if(av)c.appendChild(av);c.appendChild(n);
     const ed=no.querySelector(':scope>.adm-ed');if(ed)c.appendChild(ed);});}
-  function ajusta(){cabecalho();document.querySelectorAll('.no .li>span').forEach(s=>{s.style.fontSize='';let f=1;
-    while(s.scrollWidth>s.clientWidth+1&&f>.74){f-=.03;s.style.fontSize=f+'em';}});}
+  // mesmo tamanho para todas as datas do card do casal: diminui junto até tudo caber;
+  // se não der, tira a região do fim (a forma completa fica no balão do mouse); último recurso, quebra
+  function ajusta(){cabecalho();
+    const grupos=new Map();document.querySelectorAll('.no .li>span').forEach(s=>{const g=s.closest('.par')||s.closest('.no');(grupos.get(g)||grupos.set(g,[]).get(g)).push(s);});
+    grupos.forEach(L=>{
+      L.forEach(s=>{s.classList.remove('quebra');s.style.fontSize='';const tn=s.lastChild&&s.lastChild.nodeType===3?s.lastChild:null;
+        if(tn){if(s.dataset.orig==null)s.dataset.orig=tn.data;tn.data=s.dataset.orig;}});
+      const cabe=s=>s.scrollWidth<=s.clientWidth+1;
+      const tenta=min=>{for(let f=1;f>=min-.001;f-=.02){L.forEach(s=>s.style.fontSize=f<1?f+'em':'');if(L.every(cabe))return true;}return false;};
+      if(tenta(.84))return;
+      L.forEach(s=>{s.style.fontSize='.84em';if(cabe(s))return;const tn=s.lastChild&&s.lastChild.nodeType===3?s.lastChild:null;
+        if(tn&&tn.data.includes(' · '))tn.data=tn.data.slice(0,tn.data.lastIndexOf(' · '));});
+      if(tenta(.74))return;
+      L.forEach(s=>{if(!cabe(s)){s.style.fontSize='';s.classList.add('quebra');}});});}
   window.ajustaLinhas=ajusta;
   let t=0;const depois=()=>{clearTimeout(t);t=setTimeout(ajusta,120);};
   addEventListener('resize',depois);(document.fonts&&document.fonts.ready||Promise.resolve()).then(ajusta);ajusta();
