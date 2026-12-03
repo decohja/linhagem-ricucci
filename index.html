@@ -430,6 +430,12 @@ html,body{overflow-x:clip}
 /* último recurso: se nem com fonte menor couber, quebra (nunca corta nem sai do card) */
 .no .li>span.quebra{white-space:normal;overflow:visible;text-overflow:clip}
 @media(max-width:700px){.no .li>span{white-space:normal;overflow:visible}}
+/* sua foto no ornamento da abertura */
+.intro .orn.com-foto{margin:14px auto 14px}
+.intro .orn .eu{width:76px;height:76px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #C9A55E;
+ box-shadow:0 0 0 5px rgba(201,165,94,.14),0 10px 24px -8px rgba(0,0,0,.7);transition:transform .3s cubic-bezier(.2,.7,.3,1);transform-origin:center top;position:relative;z-index:3;cursor:zoom-in}
+.intro .orn .eu:hover{transform:scale(2.6)}
+.intro .ed-eu{margin-top:-6px!important;margin-bottom:10px!important}
 /* ===== área do administrador ===== */
 .adm-btn{position:absolute;top:16px;right:150px;z-index:7;display:flex;gap:7px;align-items:center;background:rgba(21,17,12,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
  border:1px solid rgba(255,255,255,.2);color:#F3EAD6;border-radius:999px;padding:8px 14px 8px 12px;font-size:.8rem;cursor:pointer;font-family:var(--sans)}
@@ -832,7 +838,10 @@ const HIST=[{"nome": "Ricucci", "pais": "IT", "rota": "Cetraro → São Paulo", 
   const TXT={legenda:'.legenda',sub:'.intro .sub'};
   const ORIG={};for(const k in TXT){const el=document.querySelector(TXT[k]);if(el)ORIG[k]=el.innerHTML;}
   // ---------- aplicar edições na página ----------
-  function aplicaFoto(id){document.querySelectorAll(`.nome[data-id="${CSS.escape(id)}"]`).forEach(n=>{
+  const EU='@EU@';
+  function aplicaEu(){const o=document.querySelector('.intro .orn');if(!o)return;const u=FOT[EU];
+    o.classList.toggle('com-foto',!!u);o.innerHTML=u?`<img class="eu" src="${u}" alt="Denys Kristhian Ricucci">`:'✦';}
+  function aplicaFoto(id){if(id===EU)return aplicaEu();document.querySelectorAll(`.nome[data-id="${CSS.escape(id)}"]`).forEach(n=>{
     let av=n.previousElementSibling&&n.previousElementSibling.classList.contains('av')?n.previousElementSibling:null;
     if(FOT[id]){if(!av){av=document.createElement('img');av.className='av';av.alt='';n.before(av);}av.src=FOT[id];}else if(av)av.remove();});}
   function aplicaPes(id){document.querySelectorAll(`.nome[data-id="${CSS.escape(id)}"]`).forEach(n=>n.classList.toggle('tem',!!PES[id]));}
@@ -899,9 +908,10 @@ const HIST=[{"nome": "Ricucci", "pais": "IT", "rota": "Cetraro → São Paulo", 
   function marca(){
     document.querySelectorAll('.nome[data-id]').forEach(n=>{if(!n.nextElementSibling||!n.nextElementSibling.classList.contains('adm-ed'))n.insertAdjacentHTML('afterend',lapis('ed-p',`data-id="${esc2(n.dataset.id)}"`));});
     document.querySelectorAll('#hg .hist h3').forEach((h,i)=>{if(!h.querySelector('.adm-ed'))h.insertAdjacentHTML('beforeend',lapis('ed-h',`data-i="${i}"`));});
+    {const o=document.querySelector('.intro .orn');if(o&&!(o.nextElementSibling&&o.nextElementSibling.dataset.eu))o.insertAdjacentHTML('afterend',lapis('ed-t ed-eu','data-eu="1" title="Sua foto"'));}
     for(const k in TXT){const el=document.querySelector(TXT[k]);if(el&&!(el.nextElementSibling&&el.nextElementSibling.dataset.k===k))el.insertAdjacentHTML('afterend',lapis('ed-t',`data-k="${k}"`));}}
   document.addEventListener('click',e=>{const b=e.target.closest('.adm-ed');if(!b||!document.body.classList.contains('adm'))return;e.preventDefault();e.stopPropagation();
-    if(b.dataset.id)edPessoa(b.dataset.id);else if(b.dataset.i)edHist(+b.dataset.i);else if(b.dataset.k)edTxt(b.dataset.k);},true);
+    if(b.dataset.eu)edEu();else if(b.dataset.id)edPessoa(b.dataset.id);else if(b.dataset.i)edHist(+b.dataset.i);else if(b.dataset.k)edTxt(b.dataset.k);},true);
   const nomeDe=id=>{const n=document.querySelector(`.nome[data-id="${CSS.escape(id)}"]`);return n?n.textContent.trim():id;};
   function reduzFoto(file){return new Promise((ok,erro)=>{const r=new FileReader();r.onerror=erro;r.onload=()=>{const im=new Image();im.onerror=erro;im.onload=()=>{
     const m=640,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
@@ -932,6 +942,15 @@ const HIST=[{"nome": "Ricucci", "pais": "IT", "rota": "Cetraro → São Paulo", 
       <div class="adm-acoes"><button type="button" data-fecha>Cancelar</button><button class="pri">Salvar</button></div>`,fd=>{
       const o={rota:String(fd.get('rota')).trim(),anos:String(fd.get('anos')).trim(),p:String(fd.get('p')).split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)};
       OV.hist[i]=o;Object.assign(HIST[i],o);aplicaHist(i);fecha();salva();});}
+  function edEu(){let foto=FOT[EU]||'';
+    abre(`<h3>Sua foto</h3><p style="margin:0 0 6px;font-size:.85rem;color:#6B5E49">Aparece no centro da abertura, entre o título e o texto.</p>
+      <div class="adm-foto"><div class="adm-prev">${foto?`<img src="${foto}" alt="">`:'<span>sem foto</span>'}</div>
+       <div><label class="adm-up">Escolher foto<input type="file" accept="image/*"></label><button type="button" class="adm-rm">Remover foto</button></div></div>
+      <div class="adm-acoes"><button type="button" data-fecha>Cancelar</button><button class="pri">Salvar</button></div>`,()=>{
+      if(foto!==(FOT[EU]||'')){OV.fot[EU]=foto||null;if(foto)FOT[EU]=foto;else delete FOT[EU];aplicaEu();}fecha();salva();});
+    const prev=form.querySelector('.adm-prev');
+    form.querySelector('input[type=file]').onchange=e=>{const f=e.target.files[0];if(!f)return;reduzFoto(f).then(u=>{foto=u;prev.innerHTML=`<img src="${u}" alt="">`;}).catch(()=>aviso('Não consegui ler essa imagem',true));};
+    form.querySelector('.adm-rm').onclick=()=>{foto='';prev.innerHTML='<span>sem foto</span>';};}
   function edTxt(k){const el=document.querySelector(TXT[k]);const atual=OV.txt[k]!=null?OV.txt[k]:el.innerText;
     abre(`<h3>${k==='legenda'?'Legenda do banner':'Texto de abertura'}</h3><label>Texto<textarea name="v" rows="5">${esc2(atual)}</textarea></label>
       <div class="adm-acoes">${k in OV.txt?'<button type="button" class="adm-volta">Voltar ao original</button>':''}<button type="button" data-fecha>Cancelar</button><button class="pri">Salvar</button></div>`,fd=>{
