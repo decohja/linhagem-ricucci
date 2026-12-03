@@ -409,6 +409,10 @@ h1 small{font-size:.32em!important}
 .barra{background:linear-gradient(90deg,rgba(0,146,70,.08) 0,rgba(0,146,70,.04) 30%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 58%,rgba(206,43,55,.04) 70%,rgba(206,43,55,.08) 100%),rgba(247,243,236,.92)!important}
 @media(prefers-reduced-motion:reduce){.fumo i{animation:none}}
 @media(max-width:700px){.ondas .navio .fumo{transform:scale(.45)}}
+
+/* navio saindo pela direita não cria barra de rolagem */
+html,body{overflow-x:clip}
+.intro,.ondas{overflow-x:clip}
 /* ===== área do administrador ===== */
 .adm-btn{position:absolute;top:16px;right:150px;z-index:7;display:flex;gap:7px;align-items:center;background:rgba(21,17,12,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
  border:1px solid rgba(255,255,255,.2);color:#F3EAD6;border-radius:999px;padding:8px 14px 8px 12px;font-size:.8rem;cursor:pointer;font-family:var(--sans)}
@@ -789,8 +793,12 @@ const HIST=[{"nome": "Ricucci", "pais": "IT", "rota": "Cetraro → São Paulo", 
   const bm=topo.querySelector('.som');
   function rampa(alvo,fim){clearInterval(fade);fade=setInterval(()=>{const v=mus.volume+(alvo>mus.volume?.04:-.04);
    if(Math.abs(alvo-mus.volume)<=.04){mus.volume=alvo;clearInterval(fade);fim&&fim();}else mus.volume=Math.min(1,Math.max(0,v));},60);}
-  bm.onclick=()=>{const on=mus.paused;bm.classList.toggle('on',on);bm.setAttribute('aria-pressed',on);bm.querySelector('.tx').textContent=on?'Pausar música':'Música';
-   if(on){const p=mus.play();p&&p.catch&&p.catch(()=>{});rampa(.38);}else rampa(0,()=>mus.pause());};
+  let querTocar=false,tPausa=0;
+  const estado=on=>{bm.classList.toggle('on',on);bm.setAttribute('aria-pressed',on);bm.querySelector('.tx').textContent=on?'Pausar música':'Música';};
+  bm.onclick=()=>{querTocar=!querTocar;estado(querTocar);clearTimeout(tPausa);
+   if(querTocar){const p=mus.play();p&&p.catch&&p.catch(()=>{querTocar=false;estado(false);});rampa(.38);}
+   else{rampa(0,()=>mus.pause());tPausa=setTimeout(()=>{clearInterval(fade);mus.pause();},700);}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!mus.paused){querTocar=false;estado(false);clearInterval(fade);mus.pause();}});
   document.body.insertAdjacentHTML('beforeend','<div class="atalhos"><button type="button" id="irTopo" aria-label="Ir para o topo">↑</button><button type="button" id="irFim" aria-label="Ir para o fim">↓</button></div>');
   const suave=reduz?'auto':'smooth';document.getElementById('irTopo').onclick=()=>scrollTo({top:0,behavior:suave});
   document.getElementById('irFim').onclick=()=>scrollTo({top:document.documentElement.scrollHeight,behavior:suave});
@@ -831,6 +839,9 @@ const HIST=[{"nome": "Ricucci", "pais": "IT", "rota": "Cetraro → São Paulo", 
   topo.insertAdjacentHTML('beforeend','<button class="adm-btn" type="button" title="Área do administrador"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Entrar</span></button>');
   document.body.insertAdjacentHTML('beforeend',`<div class="adm-faixa" hidden><span>✎ Modo edição: clique no lápis ao lado de um nome, de uma história ou de um texto</span><button type="button" id="admSair">Sair</button></div>
    <div class="adm-modal" hidden><form class="adm-box" autocomplete="off"></form></div><div class="adm-toast" role="status"></div>`);
+  const somB=topo.querySelector('.som'),admB=topo.querySelector('.adm-btn');
+  const encaixa=()=>{if(!somB||innerWidth<=700){admB.style.right='';return;}admB.style.right=(topo.getBoundingClientRect().right-somB.getBoundingClientRect().left+10)+'px';};
+  encaixa();addEventListener('resize',encaixa);if(somB&&window.ResizeObserver)new ResizeObserver(encaixa).observe(somB);
   const btn=topo.querySelector('.adm-btn'),faixa=document.querySelector('.adm-faixa'),modal=document.querySelector('.adm-modal'),form=modal.querySelector('form'),toast=document.querySelector('.adm-toast');
   let token=null;try{token=sessionStorage.getItem('linhagemToken')}catch(e){}
   const aviso=(m,erro)=>{toast.textContent=m;toast.className='adm-toast on'+(erro?' erro':'');clearTimeout(aviso.t);aviso.t=setTimeout(()=>toast.className='adm-toast',3200);};
