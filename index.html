@@ -851,9 +851,9 @@ const HIST=[{"nome": "Ricucci", "pais": "IT", "rota": "Cetraro → São Paulo", 
      el.innerHTML=`<div class="uniao"><b>pais de ${esc(c.filho)}</b>${c.md||c.mp?`<span>✧ casaram ${esc(c.md)}${c.md&&c.mp?' — ':''}${esc(c.mp)}</span>`:''}</div>
       <div class="par">${no(c.pai,'M')}<div class="elo">✦</div>${no(c.mae,'F')}</div>${c.dup?'<div class="dup">Este casal aparece em dois ramos da árvore.</div>':''}`;
      el.classList.add('adm-priv');});marca();}).catch(()=>{});}
-  function entra(){document.body.classList.add('adm');faixa.hidden=false;btn.querySelector('span').textContent='Editando';marca();carregaPriv();}
+  function entra(){document.body.classList.add('adm');btn.querySelector('span').textContent='Sair';btn.title='Sair do modo edição';marca();carregaPriv();}
   function sai(){const tinha=temPriv;if(token)post({token,action:'sair'}).catch(()=>{});token=null;try{sessionStorage.removeItem('linhagemToken')}catch(e){}
-    document.body.classList.remove('adm');faixa.hidden=true;btn.querySelector('span').textContent='Entrar';if(tinha)location.reload();}
+    document.body.classList.remove('adm');faixa.hidden=true;btn.querySelector('span').textContent='Entrar';btn.title='Área do administrador';if(tinha)location.reload();}
   document.getElementById('admSair').onclick=sai;
   btn.onclick=()=>{if(document.body.classList.contains('adm'))return sai();
     if(!temServidor)return aviso('O servidor de edição ainda não foi configurado neste arquivo.',true);
